@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Home | AGR-01 Smart Agriculture Analytics{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>Agro-Meteorological Evapotranspiration Analytics & Seasonal Regime System (ICRISAT Patancheru)</h2>
+    <p><strong>Assigned Topic ID:</strong> AGR-01 (Pillar 2: Smart Agriculture — Evapotranspiration Rates)</p>
+    <p>
+        <strong>Engineering Problem:</strong> Precision irrigation scheduling in semi-arid agricultural regions requires accurate
+        quantification of Reference Evapotranspiration (FAO56_ET, in mm/day). Relying solely on maximum air temperature overlooks
+        the coupled influence of incoming solar radiation (MJ/m²/day), vapor pressure deficit (VPD, kPa), and wind speed (km/h).
+    </p>
+    <p>
+        <strong>Application Purpose:</strong> This platform extends Laboratory Activity 10 into a secure engineering analytics
+        application that filters the ICRISAT Patancheru agrometeorological dataset for the <strong>2014–2018</strong> window,
+        cleans sensor anomalies, derives daily VPD, and compares Dry Season (Nov–May) versus Monsoon/Wet Season (Jun–Oct) dynamics.
+    </p>
+
+    {% if current_user.is_authenticated %}
+        <a href="{{ url_for('dashboard') }}" class="btn-primary">Open Protected Research Dashboard</a>
+    {% else %}
+        <a href="{{ url_for('login') }}" class="btn-primary">Sign In to Research Dashboard</a>
+        <a href="{{ url_for('register') }}" class="btn-solar">Create Evaluator Account</a>
+    {% endif %}
+</div>
+{% endblock %}

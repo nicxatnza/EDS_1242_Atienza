@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Methodology & About | AGR-01{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>Methodology, ICRISAT Telemetry & System Architecture</h2>
+    <p>
+        <strong>Continuation of Laboratory Activity 10:</strong> This application retains the modular Flask architecture
+        (<code>app.py</code>, <code>models.py</code>, <code>forms.py</code>, Jinja2 template inheritance, Werkzeug password hashing,
+        CSRF validation, and <code>Flask-Login</code> route protection) and extends it with a dedicated numerical analytics package
+        (<code>analysis/pipeline.py</code>).
+    </p>
+    <p>
+        <strong>Dataset Provenance & Derived Quantities:</strong> Daily agrometeorological measurements originate from the
+        ICRISAT research station in Patancheru, Hyderabad, India (<code>17.5084°N, 78.2723°E</code>). Alongside reported
+        <code>FAO56_ET</code> (mm/day) and solar <code>Radiation</code> (MJ/m²/day), the pipeline computes daily mean Vapor Pressure
+        Deficit (<code>VPD_kPa</code>) from saturation vapor pressures at <code>MaxT</code> and <code>MinT</code> combined with
+        morning (<code>RH1</code>) and afternoon (<code>RH2</code>) relative humidity per FAO-56 Irrigation and Drainage Paper No. 56.
+    </p>
+    <p>
+        <strong>Scope & Limitations:</strong> Reported Pearson correlations quantify linear association within the observed
+        2014–2018 subset and do not isolate crop-specific coefficients (K<sub>c</sub>) or soil-water balance depletion. Extreme
+        pre-monsoon <code>FAO56_ET</code> values flagged by the 1.5 × IQR rule are retained as valid climatic peaks rather than discarded.
+    </p>
+</div>
+{% endblock %}

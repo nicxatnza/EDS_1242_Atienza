@@ -1,0 +1,326 @@
+{
+  "project_title": "Agro-Meteorological Evapotranspiration Analytics & Seasonal Regime System (ICRISAT Patancheru)",
+  "topic_id": "AGR-01",
+  "pillar": "Pillar 2: Smart Agriculture",
+  "dataset_source": "Kaggle: daily weather data: 40 years (ICRISAT Patancheru, Hyderabad \u2014 data/ICRISAT Weather 1978 to 2018.csv)",
+  "time_range": "2014-01-01 to 2018-08-31",
+  "processing_time_ms": 30423.77,
+  "standardization": {
+    "raw_total_rows": 14853,
+    "conversion_failures": 0,
+    "invalid_dates_dropped": 0
+  },
+  "filter": {
+    "period_window": "2014-2018",
+    "start_year": 2014,
+    "end_year": 2018,
+    "rows_after_station_filter": 14853,
+    "rows_after_period_filter": 1704,
+    "filter_rule": "Station == 'ICRISAT' AND Year BETWEEN 2014 AND 2018"
+  },
+  "cleaning": {
+    "duplicates_removed": 0,
+    "out_of_bounds_values_flagged": 0,
+    "missing_values_imputed": 1,
+    "imputation_rule": "Linear temporal interpolation for continuous weather variables (0.0 mm for missing Rain) with median fallback",
+    "final_row_count": 1704
+  },
+  "analytics": {
+    "conventions": {
+      "variance_std_basis": "Sample statistics (NumPy ddof=1)",
+      "skewness_definition": "Adjusted Fisher-Pearson sample skewness G1",
+      "outlier_rule": "1.5 * IQR rule (flagged and retained as valid hot-season evapotranspiration spikes)",
+      "correlation_method": "Pearson linear correlation coefficient r"
+    },
+    "variables": {
+      "FAO-56 Reference ET (FAO56_ET)": {
+        "unit": "mm/day",
+        "count": 1704,
+        "mean": 4.5221,
+        "median": 4.3,
+        "std": 1.5364,
+        "variance": 2.3605,
+        "range": 10.5,
+        "q1": 3.4,
+        "q3": 5.6,
+        "iqr": 2.2,
+        "skewness": 0.4037,
+        "iqr_lower_fence": 0.1,
+        "iqr_upper_fence": 8.9,
+        "outliers_flagged": 6
+      },
+      "Solar Radiation (Radiation)": {
+        "unit": "MJ/m\u00b2/day",
+        "count": 1704,
+        "mean": 17.3295,
+        "median": 17.8,
+        "std": 4.2505,
+        "variance": 18.067,
+        "range": 23.9,
+        "q1": 15.175,
+        "q3": 20.4,
+        "iqr": 5.225,
+        "skewness": -0.7893,
+        "iqr_lower_fence": 7.3375,
+        "iqr_upper_fence": 28.2375,
+        "outliers_flagged": 53
+      },
+      "Vapor Pressure Deficit (Derived VPD)": {
+        "unit": "kPa",
+        "count": 1704,
+        "mean": 1.7001,
+        "median": 1.4892,
+        "std": 0.8774,
+        "variance": 0.7698,
+        "range": 4.6365,
+        "q1": 1.1045,
+        "q3": 2.2168,
+        "iqr": 1.1123,
+        "skewness": 0.768,
+        "iqr_lower_fence": -0.5639,
+        "iqr_upper_fence": 3.8852,
+        "outliers_flagged": 33
+      },
+      "Maximum Air Temperature (MaxT)": {
+        "unit": "\u00b0C",
+        "count": 1704,
+        "mean": 32.6398,
+        "median": 31.7,
+        "std": 3.9305,
+        "variance": 15.4491,
+        "range": 22.4,
+        "q1": 29.8,
+        "q3": 35.6,
+        "iqr": 5.8,
+        "skewness": 0.506,
+        "iqr_lower_fence": 21.1,
+        "iqr_upper_fence": 44.3,
+        "outliers_flagged": 1
+      },
+      "Wind Speed (Wind)": {
+        "unit": "km/h",
+        "count": 1704,
+        "mean": 7.1138,
+        "median": 6.4,
+        "std": 3.8958,
+        "variance": 15.1771,
+        "range": 55.0,
+        "q1": 4.3,
+        "q3": 9.225,
+        "iqr": 4.925,
+        "skewness": 2.6704,
+        "iqr_lower_fence": -3.0875,
+        "iqr_upper_fence": 16.6125,
+        "outliers_flagged": 23
+      }
+    },
+    "correlations": {
+      "radiation_vs_et0_r": 0.794,
+      "vpd_vs_et0_r": 0.8194,
+      "tmax_vs_et0_r": 0.8716
+    },
+    "group_comparison": {
+      "Dry Season (Nov\u2013May)": {
+        "unit": "mm/day",
+        "count": 1000,
+        "mean": 4.7802,
+        "median": 4.6,
+        "std": 1.5614,
+        "variance": 2.4381,
+        "range": 9.9,
+        "q1": 3.4,
+        "q3": 6.0,
+        "iqr": 2.6,
+        "skewness": 0.466,
+        "iqr_lower_fence": -0.5,
+        "iqr_upper_fence": 9.9,
+        "outliers_flagged": 1
+      },
+      "Monsoon / Wet Season (Jun\u2013Oct)": {
+        "unit": "mm/day",
+        "count": 704,
+        "mean": 4.1554,
+        "median": 4.1,
+        "std": 1.4227,
+        "variance": 2.0242,
+        "range": 8.0,
+        "q1": 3.3,
+        "q3": 4.9,
+        "iqr": 1.6,
+        "skewness": 0.2067,
+        "iqr_lower_fence": 0.9,
+        "iqr_upper_fence": 7.3,
+        "outliers_flagged": 19
+      }
+    }
+  },
+  "visualizations": {
+    "static_graphs": [
+      "fig1_et_distribution.png",
+      "fig2_radiation_et_scatter.png",
+      "fig3_season_comparison_boxplot.png"
+    ],
+    "animations": [
+      "anim1_monthly_et_plotly.html",
+      "anim2_chronological_et_matplotlib.html"
+    ]
+  },
+  "preview_rows": [
+    {
+      "Date": "2014-01-01",
+      "Station": "ICRISAT",
+      "MaxT": 27.0,
+      "MinT": 16.4,
+      "RH1": 90.0,
+      "RH2": 49.0,
+      "Wind": 8.1,
+      "Radiation": 15.9,
+      "VPD_kPa": 1.0024,
+      "FAO56_ET": 3.5,
+      "Season_Group": "Dry Season (Nov\u2013May)"
+    },
+    {
+      "Date": "2014-01-02",
+      "Station": "ICRISAT",
+      "MaxT": 26.0,
+      "MinT": 11.4,
+      "RH1": 98.0,
+      "RH2": 49.0,
+      "Wind": 6.2,
+      "Radiation": 15.7,
+      "VPD_kPa": 0.8706,
+      "FAO56_ET": 3.1,
+      "Season_Group": "Dry Season (Nov\u2013May)"
+    },
+    {
+      "Date": "2014-01-03",
+      "Station": "ICRISAT",
+      "MaxT": 27.2,
+      "MinT": 11.0,
+      "RH1": 98.0,
+      "RH2": 45.0,
+      "Wind": 4.1,
+      "Radiation": 16.0,
+      "VPD_kPa": 1.0052,
+      "FAO56_ET": 3.0,
+      "Season_Group": "Dry Season (Nov\u2013May)"
+    },
+    {
+      "Date": "2014-01-04",
+      "Station": "ICRISAT",
+      "MaxT": 28.2,
+      "MinT": 10.8,
+      "RH1": 95.0,
+      "RH2": 39.0,
+      "Wind": 4.1,
+      "Radiation": 13.3,
+      "VPD_kPa": 1.1988,
+      "FAO56_ET": 2.9,
+      "Season_Group": "Dry Season (Nov\u2013May)"
+    },
+    {
+      "Date": "2014-01-05",
+      "Station": "ICRISAT",
+      "MaxT": 28.2,
+      "MinT": 13.8,
+      "RH1": 98.0,
+      "RH2": 43.0,
+      "Wind": 4.7,
+      "Radiation": 14.9,
+      "VPD_kPa": 1.1057,
+      "FAO56_ET": 3.1,
+      "Season_Group": "Dry Season (Nov\u2013May)"
+    },
+    {
+      "Date": "2014-01-06",
+      "Station": "ICRISAT",
+      "MaxT": 30.4,
+      "MinT": 14.4,
+      "RH1": 96.0,
+      "RH2": 38.0,
+      "Wind": 5.0,
+      "Radiation": 16.0,
+      "VPD_kPa": 1.3786,
+      "FAO56_ET": 3.5,
+      "Season_Group": "Dry Season (Nov\u2013May)"
+    },
+    {
+      "Date": "2014-01-07",
+      "Station": "ICRISAT",
+      "MaxT": 29.2,
+      "MinT": 16.0,
+      "RH1": 96.0,
+      "RH2": 48.0,
+      "Wind": 3.5,
+      "Radiation": 14.4,
+      "VPD_kPa": 1.0899,
+      "FAO56_ET": 2.9,
+      "Season_Group": "Dry Season (Nov\u2013May)"
+    },
+    {
+      "Date": "2014-01-08",
+      "Station": "ICRISAT",
+      "MaxT": 28.3,
+      "MinT": 13.2,
+      "RH1": 98.0,
+      "RH2": 41.0,
+      "Wind": 5.8,
+      "Radiation": 15.8,
+      "VPD_kPa": 1.1499,
+      "FAO56_ET": 3.4,
+      "Season_Group": "Dry Season (Nov\u2013May)"
+    },
+    {
+      "Date": "2014-01-09",
+      "Station": "ICRISAT",
+      "MaxT": 28.4,
+      "MinT": 13.0,
+      "RH1": 98.0,
+      "RH2": 40.0,
+      "Wind": 6.1,
+      "Radiation": 16.5,
+      "VPD_kPa": 1.1756,
+      "FAO56_ET": 3.5,
+      "Season_Group": "Dry Season (Nov\u2013May)"
+    },
+    {
+      "Date": "2014-01-10",
+      "Station": "ICRISAT",
+      "MaxT": 29.2,
+      "MinT": 15.8,
+      "RH1": 92.0,
+      "RH2": 43.0,
+      "Wind": 5.1,
+      "Radiation": 15.4,
+      "VPD_kPa": 1.2267,
+      "FAO56_ET": 3.3,
+      "Season_Group": "Dry Season (Nov\u2013May)"
+    },
+    {
+      "Date": "2014-01-11",
+      "Station": "ICRISAT",
+      "MaxT": 29.4,
+      "MinT": 17.2,
+      "RH1": 89.0,
+      "RH2": 37.0,
+      "Wind": 9.4,
+      "Radiation": 16.4,
+      "VPD_kPa": 1.3992,
+      "FAO56_ET": 4.3,
+      "Season_Group": "Dry Season (Nov\u2013May)"
+    },
+    {
+      "Date": "2014-01-12",
+      "Station": "ICRISAT",
+      "MaxT": 28.8,
+      "MinT": 17.0,
+      "RH1": 85.0,
+      "RH2": 50.0,
+      "Wind": 6.6,
+      "Radiation": 13.3,
+      "VPD_kPa": 1.1352,
+      "FAO56_ET": 3.3,
+      "Season_Group": "Dry Season (Nov\u2013May)"
+    }
+  ]
+}

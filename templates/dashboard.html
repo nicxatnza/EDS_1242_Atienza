@@ -1,0 +1,171 @@
+{% extends "base.html" %}
+{% block title %}Research Dashboard | AGR-01{% endblock %}
+
+{% block content %}
+{% if results %}
+<div class="card">
+    <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 16px;">
+        <div>
+            <h2 style="margin-top: 0;">{{ results.project_title }}</h2>
+            <p style="margin: 4px 0;"><strong>Topic ID:</strong> {{ results.topic_id }} ({{ results.pillar }})</p>
+            <p style="margin: 4px 0;"><strong>Dataset Source:</strong> {{ results.dataset_source }}</p>
+            <p style="margin: 4px 0;"><strong>Active Unique Filter:</strong> <code>{{ results.filter.filter_rule }}</code></p>
+            <p style="margin: 4px 0;"><strong>Observation Window:</strong> {{ results.time_range }} | <strong>Runtime:</strong> {{ results.processing_time_ms }} ms</p>
+        </div>
+
+        <form method="POST" action="{{ url_for('run_analysis') }}" style="background: #f4f7f5; padding: 14px; border-radius: 8px; border: 1px solid #d5e2db;">
+            {{ pipeline_form.hidden_tag() }}
+            <label style="font-weight: 600; display: block; margin-bottom: 6px;">{{ pipeline_form.period_window.label }}</label>
+            {{ pipeline_form.period_window(class_="form-control", style="margin-bottom: 10px;") }}
+            {{ pipeline_form.submit(class_="btn-primary") }}
+        </form>
+    </div>
+</div>
+
+{% set et0 = results.analytics.variables["FAO-56 Reference ET (FAO56_ET)"] %}
+<div class="kpi-grid">
+    <div class="kpi-card">
+        <div class="kpi-label">Cleaned Daily Records (n)</div>
+        <div class="kpi-value">{{ results.cleaning.final_row_count }}</div>
+        <small>Duplicates removed: {{ results.cleaning.duplicates_removed }} | Imputed: {{ results.cleaning.missing_values_imputed }}</small>
+    </div>
+    <div class="kpi-card solar">
+        <div class="kpi-label">Mean FAO56_ET (ddof=1)</div>
+        <div class="kpi-value">{{ "%.3f"|format(et0.mean) }} mm/day</div>
+        <small>Median: {{ "%.3f"|format(et0.median) }} | SD: {{ "%.3f"|format(et0.std) }} mm/day</small>
+    </div>
+    <div class="kpi-card">
+        <div class="kpi-label">Radiation vs. FAO56_ET (r)</div>
+        <div class="kpi-value">{{ "%.4f"|format(results.analytics.correlations.radiation_vs_et0_r) }}</div>
+        <small>VPD vs. FAO56_ET Pearson r = {{ "%.4f"|format(results.analytics.correlations.vpd_vs_et0_r) }}</small>
+    </div>
+    <div class="kpi-card solar">
+        <div class="kpi-label">IQR Outliers Flagged (ET)</div>
+        <div class="kpi-value">{{ et0.outliers_flagged }}</div>
+        <small>Upper fence: {{ "%.2f"|format(et0.iqr_upper_fence) }} mm/day (retained)</small>
+    </div>
+</div>
+
+<div class="card">
+    <h3>1. Descriptive, Distribution & Outlier Statistics (NumPy Sample ddof=1)</h3>
+    <p>
+        <strong>Engineering Finding:</strong> Daily reference evapotranspiration (FAO56_ET) averages <strong>{{ "%.2f"|format(et0.mean) }} mm/day</strong>
+        (median <strong>{{ "%.2f"|format(et0.median) }} mm/day</strong>, SD <strong>{{ "%.2f"|format(et0.std) }} mm/day</strong>, variance
+        <strong>{{ "%.2f"|format(et0.variance) }} (mm/day)²</strong>). Positive skewness (<strong>{{ "%.2f"|format(et0.skewness) }}</strong>)
+        indicates right-tail hot pre-monsoon days pulling the mean above the median.
+    </p>
+    <div style="overflow-x: auto;">
+        <table>
+            <thead>
+                <tr>
+                    <th>Variable</th>
+                    <th>Unit</th>
+                    <th>n</th>
+                    <th>Mean</th>
+                    <th>Median</th>
+                    <th>Std Dev (s)</th>
+                    <th>Variance (s²)</th>
+                    <th>Range</th>
+                    <th>IQR</th>
+                    <th>Skewness (G1)</th>
+                    <th>IQR Outliers</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for name, v in results.analytics.variables.items() %}
+                <tr>
+                    <td><strong>{{ name }}</strong></td>
+                    <td>{{ v.unit }}</td>
+                    <td>{{ v.count }}</td>
+                    <td>{{ "%.3f"|format(v.mean) }}</td>
+                    <td>{{ "%.3f"|format(v.median) }}</td>
+                    <td>{{ "%.3f"|format(v.std) }}</td>
+                    <td>{{ "%.3f"|format(v.variance) }}</td>
+                    <td>{{ "%.3f"|format(v.range) }}</td>
+                    <td>{{ "%.3f"|format(v.iqr) }}</td>
+                    <td>{{ "%.3f"|format(v.skewness) }}</td>
+                    <td>{{ v.outliers_flagged }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <p style="margin-top: 10px;">
+        <a href="{{ url_for('protected_table_output', filename='descriptive_stats.csv') }}" class="btn-primary">Download Descriptive Stats CSV</a>
+    </p>
+</div>
+
+<div class="card">
+    <h3>2. Seasonal Regime Comparison (Dry Season vs. Monsoon / Wet Season)</h3>
+    <p>
+        <strong>Engineering Finding:</strong> Grouping observations into Dry Season (Nov–May) versus Monsoon/Wet Season (Jun–Oct)
+        quantifies how lower relative humidity and higher vapor pressure deficit during dry months elevate daily crop water demand.
+    </p>
+    <table>
+        <thead>
+            <tr>
+                <th>Comparison Group</th>
+                <th>Group Size (n)</th>
+                <th>Mean FAO56_ET (mm/day)</th>
+                <th>Median FAO56_ET (mm/day)</th>
+                <th>Std Dev (mm/day)</th>
+                <th>Variance (mm/day)²</th>
+                <th>IQR (mm/day)</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for grp_name, g in results.analytics.group_comparison.items() %}
+            <tr>
+                <td><strong>{{ grp_name }}</strong></td>
+                <td>{{ g.count }}</td>
+                <td>{{ "%.3f"|format(g.mean) }}</td>
+                <td>{{ "%.3f"|format(g.median) }}</td>
+                <td>{{ "%.3f"|format(g.std) }}</td>
+                <td>{{ "%.3f"|format(g.variance) }}</td>
+                <td>{{ "%.3f"|format(g.iqr) }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div class="viz-grid">
+    <div class="card viz-card">
+        <h3>3. Static Graph 1 — Distribution of Daily FAO-56 Reference Evapotranspiration</h3>
+        <p><strong>Analysis Question:</strong> How are daily FAO56_ET values distributed across {{ results.filter.period_window }}, and how many extreme hot-season days exceed the 1.5 × IQR upper fence?</p>
+        <img src="{{ url_for('protected_static_output', filename='fig1_et_distribution.png') }}" alt="ET0 Distribution Histogram">
+    </div>
+
+    <div class="card viz-card">
+        <h3>4. Static Graph 2 — Solar Radiation vs. Daily FAO56_ET by Season</h3>
+        <p><strong>Analysis Question:</strong> How strongly does incoming solar radiation (MJ/m²/day) associate with daily FAO56_ET (mm/day)? Observed Pearson correlation: <strong>r = {{ "%.4f"|format(results.analytics.correlations.radiation_vs_et0_r) }}</strong> (strong positive linear association; correlation does not isolate wind or humidity effects).</p>
+        <img src="{{ url_for('protected_static_output', filename='fig2_radiation_et_scatter.png') }}" alt="Radiation vs ET0 Scatter Plot">
+    </div>
+
+    <div class="card viz-card">
+        <h3>5. Static Graph 3 — Seasonal Comparison Boxplot (Dry vs. Monsoon Regime)</h3>
+        <p><strong>Analysis Question:</strong> How do median daily FAO56_ET and interquartile spread differ between the Dry Season (Nov–May) and Monsoon/Wet Season (Jun–Oct)?</p>
+        <img src="{{ url_for('protected_static_output', filename='fig3_season_comparison_boxplot.png') }}" alt="Seasonal Comparison Boxplot">
+    </div>
+
+    <div class="card">
+        <h3>6. Data Animation 1 — Calendar-Month Progression (01-Jan to 12-Dec)</h3>
+        <p>
+            <strong>Frame Variable & Meaning:</strong> Each frame represents one calendar month (<code>01-Jan</code> through <code>12-Dec</code>)
+            with fixed axes (Derived VPD in kPa vs. FAO56_ET in mm/day, marker size = Radiation in MJ/m²/day). Press <strong>Play</strong>
+            to inspect pre-monsoon evaporative buildup (March–May) followed by monsoon suppression (July–September).
+        </p>
+        <iframe class="anim-frame" src="{{ url_for('protected_animation_output', filename='anim1_monthly_et_plotly.html') }}" title="Monthly ET0 Plotly Animation"></iframe>
+    </div>
+
+    <div class="card">
+        <h3>7. Data Animation 2 — Chronological Progression of Monthly Mean & Peak FAO56_ET</h3>
+        <p>
+            <strong>Frame Variable & Meaning:</strong> Each frame advances chronologically by one year-month across the 60-month
+            {{ results.filter.period_window }} record, plotting monthly mean and peak FAO56_ET (mm/day). Use the embedded <strong>Play / Pause</strong> controls below.
+        </p>
+        <iframe class="anim-frame" src="{{ url_for('protected_animation_output', filename='anim2_chronological_et_matplotlib.html') }}" title="Chronological Monthly Matplotlib Animation"></iframe>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}Cleaned Dataset & Filter | AGR-01{% endblock %}
+
+{% block content %}
+{% if results %}
+<div class="card">
+    <h2>Dataset Cleaning Summary & Unique Filter Traceability</h2>
+    <p><strong>Filter Rule Applied:</strong> <code>{{ results.filter.filter_rule }}</code></p>
+    <table>
+        <thead>
+            <tr>
+                <th>Pipeline Stage</th>
+                <th>Metric / Action</th>
+                <th>Count / Value</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>1. Raw Input Load</td>
+                <td>Total daily records in <code>data/ICRISAT Weather 1978 to 2018.csv</code></td>
+                <td>{{ results.standardization.raw_total_rows }}</td>
+            </tr>
+            <tr>
+                <td>2. Standardization</td>
+                <td>Numeric conversion failures / invalid dates dropped</td>
+                <td>{{ results.standardization.conversion_failures }} / {{ results.standardization.invalid_dates_dropped }}</td>
+            </tr>
+            <tr>
+                <td>3. Unique Filter (Station)</td>
+                <td>Rows retained for Station == 'ICRISAT'</td>
+                <td>{{ results.filter.rows_after_station_filter }}</td>
+            </tr>
+            <tr>
+                <td>3. Unique Filter (Period)</td>
+                <td>Rows retained for {{ results.filter.period_window }}</td>
+                <td>{{ results.filter.rows_after_period_filter }}</td>
+            </tr>
+            <tr>
+                <td>4. Deduplication</td>
+                <td>Genuine duplicate date records removed</td>
+                <td>{{ results.cleaning.duplicates_removed }}</td>
+            </tr>
+            <tr>
+                <td>4. Physical Bounds Check</td>
+                <td>Out-of-bounds sensor readings flagged and nullified</td>
+                <td>{{ results.cleaning.out_of_bounds_values_flagged }}</td>
+            </tr>
+            <tr>
+                <td>4. Missing Value Treatment</td>
+                <td>Missing values imputed ({{ results.cleaning.imputation_rule }})</td>
+                <td>{{ results.cleaning.missing_values_imputed }}</td>
+            </tr>
+            <tr>
+                <td><strong>Final Cleaned Subset</strong></td>
+                <td><strong>Validated daily records analyzed & exported to <code>data/cleaned_agr01_icrisat.csv</code></strong></td>
+                <td><strong>{{ results.cleaning.final_row_count }}</strong></td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<div class="card">
+    <h3>Cleaned Dataset Preview (First 12 Days with Derived VPD & Seasonal Regime)</h3>
+    <div style="overflow-x: auto;">
+        <table>
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>MaxT (°C)</th>
+                    <th>MinT (°C)</th>
+                    <th>RH1 (%)</th>
+                    <th>RH2 (%)</th>
+                    <th>Wind (km/h)</th>
+                    <th>Radiation (MJ/m²/day)</th>
+                    <th>Derived VPD (kPa)</th>
+                    <th>FAO56_ET (mm/day)</th>
+                    <th>Seasonal Group</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in results.preview_rows %}
+                <tr>
+                    <td>{{ r.Date }}</td>
+                    <td>{{ "%.1f"|format(r.MaxT) }}</td>
+                    <td>{{ "%.1f"|format(r.MinT) }}</td>
+                    <td>{{ "%.1f"|format(r.RH1) }}</td>
+                    <td>{{ "%.1f"|format(r.RH2) }}</td>
+                    <td>{{ "%.1f"|format(r.Wind) }}</td>
+                    <td>{{ "%.1f"|format(r.Radiation) }}</td>
+                    <td>{{ "%.3f"|format(r.VPD_kPa) }}</td>
+                    <td><strong>{{ "%.2f"|format(r.FAO56_ET) }}</strong></td>
+                    <td>{{ r.Season_Group }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

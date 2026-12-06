@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Signed Out | AGR-01 Research Portal{% endblock %}
+
+{% block content %}
+<div class="auth-stage signout-stage">
+    <div class="floating-orb orb-2"></div>
+    <div class="auth-card" style="text-align: center;">
+        <svg class="checkmark-circle" viewBox="0 0 64 64">
+            <circle cx="32" cy="32" r="28" fill="#e6f4ed" stroke="#2d6a4f" stroke-width="3"></circle>
+            <path class="checkmark-path" d="M20 33 L28 41 L45 23"></path>
+        </svg>
+
+        <h2>Session Ended Safely</h2>
+        <p style="color: #526058;">
+            You have been signed out of the <strong>AGR-01 Smart Agriculture Research Portal</strong>.
+            Protected dashboard routes and exported telemetry outputs now require re-authentication.
+        </p>
+
+        <a href="{{ url_for('login') }}" class="btn-primary" style="margin-top: 10px;">Return to Sign In</a>
+    </div>
+</div>
+{% endblock %}

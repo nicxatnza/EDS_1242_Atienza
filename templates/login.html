@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Sign In | AGR-01 Research Portal{% endblock %}
+
+{% block content %}
+<div class="auth-stage signin-stage">
+    <div class="floating-orb orb-1"></div>
+    <div class="floating-orb orb-2"></div>
+
+    <div class="auth-card">
+        <h2>Researcher Sign In</h2>
+        <p style="color: #526058; font-size: 0.92rem;">Authenticate to open the protected AGR-01 Evapotranspiration Dashboard.</p>
+
+        <form method="POST" novalidate>
+            {{ form.hidden_tag() }}
+
+            <div class="form-group">
+                {{ form.email.label }}
+                {{ form.email(class_="form-control", placeholder="Enter registered email") }}
+                {% for err in form.email.errors %}
+                    <span class="field-error">{{ err }}</span>
+                {% endfor %}
+            </div>
+
+            <div class="form-group">
+                {{ form.password.label }}
+                {{ form.password(class_="form-control", placeholder="Enter password") }}
+                {% for err in form.password.errors %}
+                    <span class="field-error">{{ err }}</span>
+                {% endfor %}
+            </div>
+
+            {{ form.submit(class_="btn-primary", style="width: 100%;") }}
+        </form>
+
+        <p style="margin-top: 14px; font-size: 0.9rem; text-align: center;">
+            Need an account? <a href="{{ url_for('register') }}">Sign Up here</a>.
+        </p>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Sign Up | AGR-01 Research Portal{% endblock %}
+
+{% block content %}
+<div class="auth-stage signup-stage">
+    <div class="canopy-wave"></div>
+    <div class="auth-card">
+        <h2>Create Research Account</h2>
+        <p style="color: #526058; font-size: 0.92rem;">Register to access protected AGR-01 evapotranspiration analytics and visualizations.</p>
+
+        <form method="POST" novalidate>
+            {{ form.hidden_tag() }}
+
+            <div class="form-group">
+                {{ form.full_name.label }}
+                {{ form.full_name(class_="form-control", placeholder="e.g., Gabriel Nico G. Atienza") }}
+                {% for err in form.full_name.errors %}
+                    <span class="field-error">{{ err }}</span>
+                {% endfor %}
+            </div>
+
+            <div class="form-group">
+                {{ form.email.label }}
+                {{ form.email(class_="form-control", placeholder="student@tup.edu.ph") }}
+                {% for err in form.email.errors %}
+                    <span class="field-error">{{ err }}</span>
+                {% endfor %}
+            </div>
+
+            <div class="form-group">
+                {{ form.password.label }}
+                {{ form.password(class_="form-control", placeholder="Minimum 6 characters") }}
+                {% for err in form.password.errors %}
+                    <span class="field-error">{{ err }}</span>
+                {% endfor %}
+            </div>
+
+            <div class="form-group">
+                {{ form.confirm_password.label }}
+                {{ form.confirm_password(class_="form-control", placeholder="Re-enter password") }}
+                {% for err in form.confirm_password.errors %}
+                    <span class="field-error">{{ err }}</span>
+                {% endfor %}
+            </div>
+
+            {{ form.submit(class_="btn-primary", style="width: 100%;") }}
+        </form>
+
+        <p style="margin-top: 14px; font-size: 0.9rem; text-align: center;">
+            Already registered? <a href="{{ url_for('login') }}">Sign In here</a>.
+        </p>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,6 @@
+Variable,unit,count,mean,median,std,variance,range,q1,q3,iqr,skewness,iqr_lower_fence,iqr_upper_fence,outliers_flagged
+FAO-56 Reference ET (FAO56_ET),mm/day,1704,4.5221,4.3,1.5364,2.3605,10.5,3.4,5.6,2.2,0.4037,0.1,8.9,6
+Solar Radiation (Radiation),MJ/m²/day,1704,17.3295,17.8,4.2505,18.067,23.9,15.175,20.4,5.225,-0.7893,7.3375,28.2375,53
+Vapor Pressure Deficit (Derived VPD),kPa,1704,1.7001,1.4892,0.8774,0.7698,4.6365,1.1045,2.2168,1.1123,0.768,-0.5639,3.8852,33
+Maximum Air Temperature (MaxT),°C,1704,32.6398,31.7,3.9305,15.4491,22.4,29.8,35.6,5.8,0.506,21.1,44.3,1
+Wind Speed (Wind),km/h,1704,7.1138,6.4,3.8958,15.1771,55.0,4.3,9.225,4.925,2.6704,-3.0875,16.6125,23
